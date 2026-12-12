@@ -30,6 +30,16 @@ dsh --profile desktop plugin add "<你 clone 的目录>\dsh-plugin"
 
 不想开 DSH 也能跑：双击 `dsh-plugin\启动（不依赖DSH）.cmd`。
 
+## 作为 DSH 插件市场索引（官方「发现」页）
+
+仓库根目录的 `index.json` 是 DSH 插件市场索引（format 1），可以直接当索引源用：
+
+在 DSH 里打开 **插件 → 发现 → 索引源**，粘贴下面这一行并保存，市场里就会出现「大肥鱼抖音助手」，点安装即可（装的是 `dsh-plugin/` 子目录里的包，固定到具体提交）：
+
+```
+git+https://gitlab.com/2301762741/dafeiyu-douyin.git
+```
+
 ## 仓库与 DSH 插件
 
 本仓库是「大肥鱼抖音助手」的完整工程，同时对外提供一个 DSH 插件包：
