@@ -1,4 +1,4 @@
-# 大肥鱼刷抖音
+# 抖音自动巡航（大肥鱼刷抖音）
 
 让「大肥鱼」（DeepSeek 拟人形象，蓝发小鲸鱼娘）自己刷抖音推荐首页：看到它真心觉得好看/有意思的、而且点赞够高的视频，就在评论区留一句话；@ 人不再是每条都带，默认 35% 概率。
 
@@ -13,8 +13,8 @@
 需要 Windows + Python 3.10 以上 + Chrome；想用 DSH 右侧栏面板的话再装 DeepSeek Harness。
 
 ```powershell
-git clone https://gitlab.com/2301762741/dafeiyu-douyin.git
-cd dafeiyu-douyin
+git clone https://gitlab.com/2301762741/dsh-douyin-autopilot.git
+cd dsh-douyin-autopilot
 pip install -r requirements.txt
 copy config.example.json config.json     # 再改里面的 key_file / persona / mention
 python login.py                          # 扫码登录抖音，登录态存在 profile/（不进仓库）
@@ -37,15 +37,15 @@ dsh --profile desktop plugin add "<你 clone 的目录>\dsh-plugin"
 在 DSH 里打开 **插件 → 发现 → 索引源**，粘贴下面这一行并保存，市场里就会出现「大肥鱼抖音助手」，点安装即可（装的是 `dsh-plugin/` 子目录里的包，固定到具体提交）：
 
 ```
-git+https://gitlab.com/2301762741/dafeiyu-douyin.git
+git+https://gitlab.com/2301762741/dsh-douyin-autopilot.git
 ```
 
 ## 仓库与 DSH 插件
 
 本仓库是「大肥鱼抖音助手」的完整工程，同时对外提供一个 DSH 插件包：
 
-- 插件包目录：`dsh-plugin/`（npm 包名 `dsh-dafeiyu-douyin`，入口 `lib/index.js`，通过 `cordis.patch.yml` 把管理台服务挂进 DSH 右侧栏）
-- 安装到 DSH：`dsh --profile desktop plugin add <本目录>/dist/dsh-dafeiyu-douyin-0.1.0.tgz`；开发时也可以直接把 `dsh-plugin` 以 `link:` 方式挂进 profile
+- 插件包目录：`dsh-plugin/`（npm 包名 `dsh-douyin-autopilot`，入口 `lib/index.js`，通过 `cordis.patch.yml` 把管理台服务挂进 DSH 右侧栏）
+- 安装到 DSH：`dsh --profile desktop plugin add <本目录>/dist/dsh-douyin-autopilot-0.1.0.tgz`；开发时也可以直接把 `dsh-plugin` 以 `link:` 方式挂进 profile
 - 插件只负责拉起 `127.0.0.1:8765` 的管理台服务；真正的采集、筛选、评论流程仍在本目录的 Python 工程（`main.py` / `runner.py` / `webapp.py`）
 - 不依赖 DSH 单独跑：双击 `dsh-plugin/启动（不依赖DSH）.cmd`
 - 登录态、运行日志与会话状态分别在 `profile/`、`.webapp-profile/`、`logs/`、`state/`，已在 `.gitignore` 中排除，仓库里不含 Cookie

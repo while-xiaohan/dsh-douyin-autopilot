@@ -15,7 +15,7 @@
       const h = React.createElement;
       const name = "dafeiyu-douyin-panel";
       const inject = ["slots", "sidebarRight", "betterSidebar"];
-      const TAB_KIND = "dsh-dafeiyu-douyin:panel";
+      const TAB_KIND = "dsh-douyin-autopilot:panel";
 
       let ctxRef = null;
 
@@ -30,7 +30,7 @@
             right.openTab("browser", { params: { url: PANEL_BASE } });
             return true;
           } catch (err) {
-            console.warn("[dsh-dafeiyu-douyin] 右侧栏 Browser 打不开：", err);
+            console.warn("[dsh-douyin-autopilot] 右侧栏 Browser 打不开：", err);
           }
         }
         return false;
@@ -151,12 +151,12 @@
               component: () => h(TabPanel, {}),
             });
           } catch (err) {
-            console.warn("[dsh-dafeiyu-douyin] 注册侧边栏标签失败：", err);
+            console.warn("[dsh-douyin-autopilot] 注册侧边栏标签失败：", err);
           }
           return () => {
             if (typeof dispose === "function") dispose();
           };
-        }, "dsh-dafeiyu-douyin: right sidebar tab");
+        }, "dsh-douyin-autopilot: right sidebar tab");
       }
 
       return { apply, inject, name };
@@ -164,7 +164,7 @@
   }
 
   window.__ModuleLoader__.load({
-    id: "dsh-dafeiyu-douyin",
+    id: "dsh-douyin-autopilot",
     factory: makeFactory(),
   });
 })();

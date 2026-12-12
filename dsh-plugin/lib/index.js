@@ -1,4 +1,4 @@
-// dsh-dafeiyu-douyin —— 把「大肥鱼抖音助手」挂进 DeepSeek Harness。
+// dsh-douyin-autopilot —— 把「大肥鱼抖音助手」挂进 DeepSeek Harness。
 //
 // 生命周期按你的要求来：
 //   · DSH 开着（哪怕窗口关了、缩在托盘里）→ 服务跟着活，面板随时能开；
@@ -19,7 +19,7 @@ import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const name = 'dsh-dafeiyu-douyin'
+export const name = 'dsh-douyin-autopilot'
 
 // 插件位于 <应用根>/dsh-plugin/lib/index.js —— 默认就用这个「应用根」，
 // 这样仓库 clone 到任何盘符、任何目录都能直接跑，不再依赖写死的绝对路径。

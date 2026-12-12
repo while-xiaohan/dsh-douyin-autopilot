@@ -1,7 +1,7 @@
 {
-  "name": "dsh-dafeiyu-douyin",
+  "name": "dsh-douyin-autopilot",
   "version": "0.1.0",
-  "description": "大肥鱼抖音助手 · DSH 版：把原来的抖音评论助手段做进 DeepSeek Harness 右侧栏，打开 DSH 就在本机跑，不再单独开一个管理台应用。",
+  "description": "抖音自动巡航 · DSH 版：在 DeepSeek Harness 右侧栏自动刷抖音推荐流，挑一条视频评论，并按概率 @ 你；登录态和数据都留在本机。",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",

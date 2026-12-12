@@ -1,4 +1,4 @@
-# dsh-dafeiyu-douyin —— 把「大肥鱼抖音助手」挂进 DeepSeek Harness
+# dsh-douyin-autopilot —— 把「大肥鱼抖音助手」挂进 DeepSeek Harness
 #
 # 生命周期：
 #   · DSH 开着（窗口关了缩在托盘里也算开着）→ 面板服务跟着活，随时能开面板；
@@ -8,8 +8,8 @@
 # 想不依赖 DSH 单独跑：双击 dsh-plugin\启动（不依赖DSH）.cmd
 # 数据和浏览器登录态全在本机的应用目录，不上云。
 - insert:
-    - id: dsh-dafeiyu-douyin
-      name: dsh-dafeiyu-douyin
+    - id: dsh-douyin-autopilot
+      name: dsh-douyin-autopilot
       config:
         # 留空 = 自动用「插件所在应用的上级目录」（clone 到哪都能跑）；
         # 应用和插件分开放时才需要显式写绝对路径，或设环境变量 DAFEIYU_APP_DIR
