@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/logo.png" type="image/png">
+<title>大肥鱼 · 抖音助手管理台</title>
+<style>
+:root{
+  --bg:#090b10;
+  --bg-soft:#0d1119;
+  --panel:rgba(20,25,36,.86);
+  --panel-solid:#141924;
+  --panel-2:#1a2130;
+  --line:rgba(166,180,209,.14);
+  --line-strong:rgba(166,180,209,.26);
+  --txt:#eef2f8;
+  --muted:#96a3b9;
+  --muted-2:#6f7d96;
+  --accent:#7c9cff;
+  --accent-2:#5b7cfa;
+  --ok:#48d18a;
+  --warn:#f6b45a;
+  --bad:#ff7373;
+  --radius:18px;
+  --shadow:0 18px 50px rgba(0,0,0,.26);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--txt);font:15px/1.65 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  background:
+    radial-gradient(900px 520px at 10% -12%,rgba(91,124,250,.18),transparent 62%),
+    radial-gradient(740px 460px at 94% 2%,rgba(72,209,138,.10),transparent 62%),
+    var(--bg);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{color:#a9bcff}
+button{
+  appearance:none;background:rgba(255,255,255,.045);color:var(--txt);
+  border:1px solid var(--line);border-radius:11px;padding:9px 15px;
+  font:inherit;font-size:13px;font-weight:500;cursor:pointer;
+  transition:border-color .18s,background .18s,transform .18s,box-shadow .18s;
+}
+button:hover{background:rgba(255,255,255,.08);border-color:var(--line-strong);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid rgba(124,156,255,.55);outline-offset:2px;
+}
+button.primary{
+  background:linear-gradient(135deg,#7897ff 0%,#536ff0 100%);
+  border-color:transparent;color:#fff;font-weight:650;
+  box-shadow:0 8px 22px rgba(83,111,240,.32);
+}
+button.primary:hover{background:linear-gradient(135deg,#89a5ff 0%,#637df5 100%);box-shadow:0 10px 28px rgba(83,111,240,.42)}
+button.ghost{background:transparent}
+button.danger-ghost{color:var(--bad);border-color:rgba(255,115,115,.26);background:rgba(255,115,115,.04)}
+button.danger-ghost:hover{background:rgba(255,115,115,.09);border-color:rgba(255,115,115,.42)}
+button.small{padding:5px 10px;font-size:12px;border-radius:9px}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+input,textarea,select{
+  width:100%;background:#0d121c;color:var(--txt);border:1px solid var(--line);
+  border-radius:11px;padding:9px 11px;font:inherit;font-size:13px;
+  transition:border-color .18s,box-shadow .18s,background .18s;
+}
+input:hover,textarea:hover,select:hover{border-color:var(--line-strong)}
+input:focus,textarea:focus,select:focus{background:#101725;border-color:rgba(124,156,255,.48);box-shadow:0 0 0 3px rgba(124,156,255,.10);outline:none}
+textarea{resize:vertical;min-height:82px;line-height:1.65}
+select{cursor:pointer}
+::placeholder{color:#5d6a7f;opacity:1}
+::selection{background:rgba(124,156,255,.30)}
+
+.appbar{
+  position:sticky;top:0;z-index:60;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:15px 30px;
+  background:rgba(9,11,16,.76);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(18px) saturate(130%);
+  -webkit-backdrop-filter:blur(18px) saturate(130%);
+}
+.brand{display:flex;align-items:center;gap:12px;color:var(--txt);min-width:190px}
+.brand:hover{color:var(--txt)}
+.brand-mark{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;overflow:hidden;
+  background:rgba(255,255,255,.04);
+  box-shadow:0 8px 22px rgba(83,111,240,.32);
+}
+.brand-mark img{width:100%;height:100%;display:block;object-fit:cover}
+.brand-copy{display:flex;flex-direction:column;gap:2px}
+.brand-copy h1{font-size:18px;line-height:1.15;letter-spacing:.02em;margin:0}
+.brand-sub{font-size:11px;color:var(--muted);letter-spacing:.08em}
+.status-cluster{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 10px;border-radius:999px;
+  color:var(--muted);background:rgba(255,255,255,.045);
+  border:1px solid var(--line);font-size:12px;line-height:1.2;
+  white-space:nowrap;
+}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8;flex:none}
+.badge.ok{color:var(--ok);border-color:rgba(72,209,138,.24);background:rgba(72,209,138,.06)}
+.badge.bad{color:var(--bad);border-color:rgba(255,115,115,.24);background:rgba(255,115,115,.06)}
+.badge.warn{color:var(--warn);border-color:rgba(246,180,90,.24);background:rgba(246,180,90,.06)}
+.badge.time{color:var(--muted-2);font-variant-numeric:tabular-nums}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:9px}
+
+.layout{
+  width:min(1500px,100%);margin:0 auto;padding:22px 28px 52px;
+  display:grid;grid-template-columns:196px minmax(0,1fr);gap:22px;
+  align-items:start;
+}
+.rail{
+  position:sticky;top:96px;
+  background:linear-gradient(180deg,rgba(24,30,43,.78),rgba(16,21,31,.78));
+  border:1px solid var(--line);border-radius:16px;padding:13px;
+  box-shadow:var(--shadow);
+}
+.rail-label{font-size:10px;letter-spacing:.18em;color:var(--muted-2);padding:2px 8px 9px}
+.rail-nav{display:grid;gap:3px}
+.nav-item{
+  position:relative;display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:10px;color:var(--muted);font-size:13px;
+  transition:background .18s,color .18s;
+}
+.nav-item svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;opacity:.85;flex:none}
+.nav-item:hover{background:rgba(255,255,255,.05);color:var(--txt)}
+.nav-item.active{background:rgba(124,156,255,.10);color:#c4d2ff}
+.nav-item.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:99px;background:var(--accent)}
+.rail-note{border-top:1px solid var(--line);margin-top:13px;padding:13px 8px 3px;display:flex;flex-direction:column;gap:3px}
+.rail-note-k{font-size:10px;letter-spacing:.12em;color:var(--muted-2)}
+.rail-note strong{font-size:13px;color:var(--txt);font-weight:600}
+.rail-note-t{font-size:11px;color:var(--muted-2);line-height:1.5}
+
+.main{display:grid;gap:15px;min-width:0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(350px,.9fr);gap:16px;align-items:start;min-width:0}
+.workspace-col{display:grid;gap:14px;min-width:0}
+.side-col .section-desc{display:none}
+.side-col .panel{padding:16px}
+.side-col .section-title h2{font-size:18px}
+.side-col .panel-head h3{font-size:15px}
+.section{scroll-margin-top:104px;min-width:0;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 2px 8px}
+.section-title{display:flex;align-items:center;gap:12px}
+.section-no{
+  width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+  color:var(--accent);background:rgba(124,156,255,.09);
+  border:1px solid rgba(124,156,255,.20);font:11px/1 Consolas,monospace;
+}
+.eyebrow{display:block;font-size:9px;letter-spacing:.16em;color:var(--muted-2);line-height:1.2;margin-bottom:3px}
+.section-title h2,.panel h3{font-weight:650;color:#dfe6f3;margin:0;letter-spacing:.01em}
+.section-title h2{font-size:19px}
+.section-desc{color:var(--muted);font-size:12px;text-align:right;max-width:430px}
+
+.panel{
+  background:linear-gradient(180deg,rgba(25,31,45,.88),rgba(17,22,33,.92));
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);min-width:0;
+}
+.params-panel{padding:15px 18px 16px}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}
+.panel-head h3{font-size:16px}
+.panel-desc{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.55}
+.panel-note{color:var(--muted-2);font-size:11px;white-space:nowrap}
+
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.metric{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,rgba(25,31,45,.9),rgba(17,22,33,.93));
+  border:1px solid var(--line);border-radius:15px;padding:14px 16px 13px;
+  box-shadow:0 10px 26px rgba(0,0,0,.16);
+}
+.metric::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--tone,var(--accent));opacity:.8}
+.metric-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.metric-kicker{font-size:10px;letter-spacing:.11em;color:var(--muted-2)}
+.metric-icon{font:12px/1 Consolas,monospace;color:var(--tone,var(--accent));opacity:.9}
+.metric-value{font-size:25px;font-weight:650;line-height:1.25;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.metric-value.small{font-size:15px;line-height:1.5;padding-top:6px;font-weight:550;letter-spacing:0}
+.metric-sub{display:block;color:var(--muted);font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric.blue{--tone:#7c9cff}
+.metric.green{--tone:#48d18a}
+.metric.violet{--tone:#b18cff}
+.metric.amber{--tone:#f6b45a}
+
+.control{padding:16px 18px}
+.control-main{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.control-status{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.live-orb{
+  width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none;margin-top:5px;
+  box-shadow:0 0 0 5px rgba(72,209,138,.10),0 0 16px rgba(72,209,138,.3);
+}
+.control-status h3{font-size:17px}
+.control-desc{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.55}
+.control-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.auto-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:16px;padding:11px 14px;border-radius:12px;
+  background:rgba(124,156,255,.065);border:1px solid rgba(124,156,255,.16);
+}
+.auto-copy{display:flex;align-items:center;gap:11px;flex-wrap:wrap;min-width:0}
+.auto-kicker{font-size:11px;color:var(--muted-2);letter-spacing:.08em}
+.autoask{font-size:12px;color:#b9c9ff;font-variant-numeric:tabular-nums}
+.autoask.off{color:var(--muted-2)}
+.auto-strip button{background:rgba(255,255,255,.04);padding:5px 10px;font-size:11px;flex:none}
+
+.people-form{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.15fr) auto;gap:10px;align-items:end;padding:13px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.022)}
+.side-col .filter-grid{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{display:flex;align-items:baseline;gap:7px;color:var(--muted);font-size:11px;letter-spacing:.02em;min-width:0}
+.field label span{white-space:nowrap}
+.field label small{font:10px/1 Consolas,monospace;color:var(--muted-2);opacity:.8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field.wide{grid-column:1/-1}
+.people-form .field label{font-size:11px}
+.people-form > button{height:38px;white-space:nowrap}
+.people-tip{color:var(--muted-2);font-size:11px;margin:9px 2px 11px;line-height:1.5}
+.people-list{display:grid;gap:8px;max-height:330px;overflow:auto;padding-right:2px}
+.person-row{
+  display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;
+  padding:10px;border:1px solid var(--line);border-radius:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.012));
+}
+.person-avatar{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;overflow:hidden;
+  background:linear-gradient(135deg,#7d94ff,#5b45c8);color:#fff;font-size:12px;font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+}
+.person-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.person-name{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;min-width:0}
+.person-name > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person-sub{font-size:10.5px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person-actions{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.person-actions button{padding:3px 7px;font-size:11px;border-radius:7px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:13px;min-width:0}
+#comments .table-wrap{max-height:320px}
+.cmt-list{display:grid;gap:8px;max-height:430px;overflow:auto;padding-right:2px}
+.cmt-card{
+  position:relative;padding:11px 12px 10px;border:1px solid var(--line);border-left:2px solid rgba(124,156,255,.42);
+  border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+}
+.cmt-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted-2);font-variant-numeric:tabular-nums}
+.cmt-likes{color:var(--warn);font-weight:600;white-space:nowrap}
+.cmt-text{margin:5px 0 6px;font-size:12.5px;line-height:1.55;color:var(--txt);word-break:break-word}
+.cmt-open{font-size:11px;color:var(--accent);display:inline-flex;align-items:center;gap:4px}
+.cmt-open:hover{color:#b9c9ff}
+.empty-state{padding:22px 12px;text-align:center;color:var(--muted-2);font-size:12px;border:1px dashed var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted-2);font-weight:500;font-size:11px;letter-spacing:.04em;background:#141a25;position:sticky;top:0;z-index:2}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(124,156,255,.035)}
+td .sub{color:var(--muted);font-size:12px;margin:0}
+.table-link{display:inline-flex;align-items:center;padding:4px 9px;border-radius:8px;background:rgba(124,156,255,.08);font-size:12px;white-space:nowrap}
+.table-link:hover{background:rgba(124,156,255,.15)}
+.empty-row td{color:var(--muted);text-align:center;padding:22px}
+
+.switch-row{display:flex;align-items:flex-start;gap:11px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line);cursor:pointer}
+.switch{position:relative;width:38px;height:22px;flex:none;margin-top:1px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch-ui{position:absolute;inset:0;border-radius:999px;background:#2a3242;border:1px solid var(--line);transition:.18s}
+.switch-ui::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#8c99ad;top:2px;left:2px;transition:.18s}
+.switch input:checked + .switch-ui{background:rgba(124,156,255,.30);border-color:rgba(124,156,255,.45)}
+.switch input:checked + .switch-ui::after{left:18px;background:#c7d4ff;box-shadow:0 0 10px rgba(124,156,255,.4)}
+.switch input:focus-visible + .switch-ui{outline:2px solid rgba(124,156,255,.55);outline-offset:2px}
+.switch-copy{display:flex;flex-direction:column;gap:2px}
+.switch-copy strong{font-size:12px;font-weight:550;color:var(--txt)}
+.switch-copy span{font-size:11px;color:var(--muted-2);line-height:1.5}
+
+.form-group{border-top:1px solid var(--line);padding-top:11px;margin-top:11px}
+.form-group:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.advanced-block{border-top:1px solid var(--line);margin-top:11px;padding-top:10px}
+.advanced-block summary{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  color:var(--muted);font-size:12px;cursor:pointer;list-style:none;
+  padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.025);
+}
+.advanced-block summary::-webkit-details-marker{display:none}
+.advanced-block summary::before{
+  content:"+";display:inline-grid;place-items:center;width:16px;height:16px;
+  border-radius:5px;background:rgba(255,255,255,.06);color:var(--muted);font-size:11px;flex:none;
+}
+.advanced-block[open] summary::before{content:"−"}
+.advanced-block summary span{color:#c9d6ee;font-weight:600;letter-spacing:.02em}
+.advanced-block summary small{color:var(--muted-2);font-size:11px}
+.advanced-block[open] summary{background:rgba(124,156,255,.05);color:var(--txt)}
+.advanced-body{padding-top:2px}
+.params-columns{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:20px}
+.param-col{min-width:0}
+.param-col .form-group:first-child{border-top:0;padding-top:0;margin-top:0}
+.group-head{display:flex;align-items:baseline;gap:9px;margin-bottom:11px;flex-wrap:wrap}
+.group-head h4{font-size:13px;font-weight:600;color:#cfd8e8;margin:0}
+.group-head span{color:var(--muted-2);font-size:11px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
+.form-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;flex-wrap:wrap}
+.form-actions-copy{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.form-actions-copy .sub{color:var(--muted-2);font-size:11px;margin:0}
+.form-actions-btns{display:flex;gap:9px;flex-wrap:wrap}
+
+.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.filter-text{margin-top:12px}
+.preset-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px}
+.preset-row .chip{background:rgba(255,255,255,.035);padding:6px 11px;font-size:12px}
+.preset-row .chip:hover{border-color:rgba(124,156,255,.35);color:#c8d5ff}
+.info-line{display:flex;align-items:flex-start;gap:8px;margin-top:13px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.025);border-left:2px solid rgba(124,156,255,.45);color:var(--muted);font-size:11px;line-height:1.6}
+
+.two-col{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:18px;align-items:start}
+.log-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.log-toolbar select{max-width:280px;font-size:12px}
+.log-toolbar button{flex:none;padding:7px 11px;font-size:12px}
+pre{
+  margin:0;background:#080b11;border:1px solid var(--line);border-radius:12px;
+  padding:13px;overflow:auto;max-height:360px;
+  font:12px/1.7 Consolas,"Cascadia Mono","Courier New",monospace;color:#b9c6d8;
+  white-space:pre-wrap;word-break:break-word;
+}
+pre::-webkit-scrollbar,.table-wrap::-webkit-scrollbar,.shots::-webkit-scrollbar{width:7px;height:7px}
+pre::-webkit-scrollbar-thumb,.table-wrap::-webkit-scrollbar-thumb,.shots::-webkit-scrollbar-thumb{background:#303a4c;border-radius:99px}
+pre::-webkit-scrollbar-track,.table-wrap::-webkit-scrollbar-track,.shots::-webkit-scrollbar-track{background:transparent}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;max-height:420px;overflow:auto;padding-right:3px}
+.shots figure{margin:0;background:#0d121b;border:1px solid var(--line);border-radius:11px;overflow:hidden;transition:border-color .18s,transform .18s}
+.shots figure:hover{border-color:rgba(124,156,255,.32);transform:translateY(-2px)}
+.shots img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;cursor:zoom-in}
+.shots figcaption{padding:7px 9px;font:11px/1.4 Consolas,monospace;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#toast{
+  position:fixed;right:22px;bottom:22px;z-index:80;
+  background:#1d2535;border:1px solid #313d52;color:var(--txt);
+  padding:11px 16px;border-radius:11px;font-size:13px;
+  box-shadow:0 14px 34px rgba(0,0,0,.35);
+  opacity:0;transform:translateY(8px);pointer-events:none;
+  transition:opacity .2s,transform .2s;
+}
+#toast.show{opacity:1;transform:none}
+
+@media(max-width:1120px){
+  .layout{grid-template-columns:1fr;padding:22px 22px 56px}
+  .workspace{grid-template-columns:1fr}
+  .side-col .section-desc{display:block}
+  .rail{position:static;display:flex;align-items:center;gap:14px;padding:9px 10px;overflow:hidden;max-width:100%;min-width:0}
+  .rail-label,.rail-note{display:none}
+  .rail-nav{display:flex;gap:2px;overflow:auto;padding-bottom:1px;flex:1;min-width:0}
+  .nav-item{padding:8px 12px;white-space:nowrap}
+  .nav-item svg{width:15px;height:15px}
+  .nav-item.active::before{left:10px;right:10px;top:auto;bottom:4px;width:auto;height:2px}
+  .two-col{grid-template-columns:1fr}
+  .params-columns{grid-template-columns:1fr;gap:0}
+}
+@media(max-width:780px){
+  .appbar{padding:13px 18px;gap:12px}
+  .brand{min-width:0;flex:1}
+  .status-cluster{order:3;width:100%}
+  .top-actions{order:2;margin-left:0}
+  .top-actions button{flex:1}
+  .layout{padding:18px 14px 48px;gap:22px}
+  .section-head{align-items:flex-start;flex-direction:column;gap:7px}
+  .section-desc{text-align:left;max-width:none}
+  .metric-grid{grid-template-columns:1fr 1fr}
+  .panel{padding:17px;border-radius:15px}
+  .people-form{grid-template-columns:1fr}
+  .people-form > button{width:100%}
+  .filter-grid{grid-template-columns:1fr}
+  .form-actions{align-items:flex-start;flex-direction:column}
+  .form-actions-btns{width:100%}
+  .form-actions-btns button{flex:1}
+  .control-main{align-items:flex-start;flex-direction:column}
+  .control-actions{width:100%}
+  .control-actions button{flex:1}
+  .auto-strip{align-items:flex-start;flex-direction:column}
+  .auto-strip button{width:100%}
+}
+@media(max-width:480px){
+  .rail-nav{flex-wrap:wrap;overflow:visible}
+  .rail{overflow:visible}
+  .metric-grid{grid-template-columns:1fr}
+  .metric-sub{white-space:normal}
+  .top-actions{width:100%}
+  .brand-mark{width:36px;height:36px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <a class="brand" href="#overview" aria-label="回到概览">
+    <span class="brand-mark" aria-hidden="true"><img src="/logo.png" alt=""></span>
+    <span class="brand-copy">
+      <h1>大肥鱼</h1>
+      <span class="brand-sub">抖音助手 · 本地管理台</span>
+    </span>
+  </a>
+  <div class="status-cluster">
+    <span class="badge" id="b-task">任务读取中…</span>
+    <span class="badge" id="b-run">空闲</span>
+    <span class="badge time" id="b-time"></span>
+  </div>
+  <div class="top-actions">
+    <button class="ghost" onclick="run(true)">只挑不发</button>
+    <button class="primary" onclick="run(false)">立即发一轮</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="rail">
+    <div class="rail-label">导航</div>
+    <nav class="rail-nav" aria-label="页面导航">
+      <a class="nav-item active" href="#overview">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>概览</span>
+      </a>
+      <a class="nav-item" href="#control">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span>运行控制</span>
+      </a>
+      <a class="nav-item" href="#params">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+        <span>参数</span>
+      </a>
+      <a class="nav-item" href="#people">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M16 14.4c2.8-.2 5 1.7 5 4.1"/></svg>
+        <span>创作者名单</span>
+      </a>
+      <a class="nav-item" href="#filter">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v5l-4 2v-7z"/></svg>
+        <span>筛选要求</span>
+      </a>
+      <a class="nav-item" href="#comments">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-5 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M7 9h10M7 13h7"/></svg>
+        <span>评论记录</span>
+      </a>
+      <a class="nav-item" href="#logs">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/></svg>
+        <span>日志与截图</span>
+      </a>
+    </nav>
+    <div class="rail-note">
+      <span class="rail-note-k">自动刷新</span>
+      <strong>每 5 秒</strong>
+      <span class="rail-note-t">状态、评论和日志会自动更新，不需要手动刷新页面。</span>
+    </div>
+  </aside>
+
+  <div class="main">
+
+    <section class="section" id="overview">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="section-no">01</span>
+          <div><span class="eyebrow">OVERVIEW</span><h2>今日概览</h2></div>
+        </div>
+        <span class="section-desc">先看整体状态，再决定要不要启动下一轮。</span>
+      </div>
+      <div class="metric-grid">
+        <article class="metric blue">
+          <div class="metric-top"><span class="metric-kicker">今日消耗</span><span class="metric-icon">∑</span></div>
+          <div class="metric-value" id="tok">–</div>
+          <span class="metric-sub" id="toksub"></span>
+        </article>
+        <article class="metric green">
+          <div class="metric-top"><span class="metric-kicker">今日评论</span><span class="metric-icon">◇</span></div>
+          <div class="metric-value" id="cmt">–</div>
+          <span class="metric-sub" id="cmtsub"></span>
+        </article>
+        <article class="metric violet">
+          <div class="metric-top"><span class="metric-kicker">累计评论</span><span class="metric-icon">∞</span></div>
+          <div class="metric-value" id="cmtall">–</div>
+          <span class="metric-sub">去重后的总条数</span>
+        </article>
+        <article class="metric amber">
+          <div class="metric-top"><span class="metric-kicker">下次自动运行</span><span class="metric-icon">◷</span></div>
+          <div class="metric-value small" id="next">–</div>
+          <span class="metric-sub" id="lastrun"></span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="control">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="section-no">02</span>
+          <div><span class="eyebrow">SCHEDULER</span><h2>运行控制</h2></div>
+        </div>
+        <span class="section-desc">后台按间隔自动跑；手动真发有 3 分钟硬底线，点太快会提示还要等多久。</span>
+      </div>
+      <div class="panel control">
+        <div class="control-main">
+          <div class="control-status">
+            <span class="live-orb" aria-hidden="true"></span>
+            <div>
+              <span class="eyebrow">RUNNING STATUS</span>
+              <h3>后台调度</h3>
+              <span class="control-desc" id="runnernote">读取中…</span>
+            </div>
+          </div>
+          <div class="control-actions">
+            <button class="primary" onclick="runner('start')">启动后台</button>
+            <button class="danger-ghost" onclick="runner('stop')">停止后台</button>
+          </div>
+        </div>
+        <div class="auto-strip">
+          <div class="auto-copy">
+            <span class="auto-kicker">自动启动</span>
+            <span class="autoask" id="autoask">（准备中）</span>
+          </div>
+          <button id="autocancel" onclick="cancelAuto()">取消自动启动</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <div class="workspace-col main-col">
+
+        <section class="section" id="params">
+          <div class="section-head">
+            <div class="section-title">
+              <span class="section-no">03</span>
+              <div><span class="eyebrow">CONFIG</span><h2>参数</h2></div>
+            </div>
+            <span class="section-desc">改完点保存，下一轮运行时读取新值。</span>
+          </div>
+          <div class="panel params-panel">
+            <div class="panel-head">
+              <div>
+                <h3>常用参数</h3>
+                <span class="panel-desc">常用的抓取和评论设置都在这里；模型、人设、定时收进了下面的「高级设置」。</span>
+              </div>
+              <span class="panel-note">下一轮生效</span>
+            </div>
+
+            <div class="form-group">
+              <div class="group-head"><h4>抓取</h4><span>决定刷什么、刷多少</span></div>
+              <div class="form-grid">
+                <div class="field"><label><span>刷哪里</span><small>feed.source</small></label>
+                  <select id="c-feed.source">
+                    <option value="home">抖音推荐（默认）</option>
+                    <option value="jingxuan">抖音精选</option>
+                  </select>
+                </div>
+                <div class="field"><label><span>点赞门槛</span><small>单位：万</small></label>
+                  <input id="c-feed.min_likes" type="number" step="0.1" min="0" placeholder="100">
+                </div>
+                <div class="field"><label><span>每页滑几屏</span><small>scroll_per_refresh</small></label>
+                  <input id="c-feed.scroll_per_refresh" type="number">
+                </div>
+                <div class="field"><label><span>单轮最多找几分钟</span><small>没凑够就一直找</small></label>
+                  <input id="c-feed.max_minutes" type="number" step="0.5" min="1">
+                </div>
+                <div class="field"><label><span>最多看几条</span><small>max_candidates</small></label>
+                  <input id="c-feed.max_candidates" type="number">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="group-head"><h4>评论</h4><span>发评论还是私信转发，这里一起管 · 两模式共用同一批人</span></div>
+              <div class="form-grid">
+                <div class="field wide"><label><span>分享方式</span><small>share.mode</small></label>
+                  <select id="c-share.mode">
+                    <option value="comment">公开发一条评论，并 @ 下面这几个人</option>
+                    <option value="forward">不公开发评论，把视频私信转给这几个人</option>
+                  </select>
+                  <span class="panel-desc">转发模式：对方收到视频卡片，AI 写的那句会作为一条私信跟着发过去；不公开留言，风控低很多。</span>
+                </div>
+                <div class="field wide"><label><span>发给谁（@ 谁 / 转给谁）</span><small>两个模式共用这一栏</small></label>
+                  <textarea id="c-comment.mention" placeholder="每行一个昵称或抖音号；抖音号写成 123456=昵称">
+                  </textarea>
+                  <span class="panel-desc">评论模式里是 @ 出去，转发模式里是私信转给他；抖音号要先能映射到昵称，否则跳过，不会硬打一串数字。</span>
+                </div>
+              </div>
+
+              <details class="advanced-block">
+                <summary><span>发送设置</span><small>每天发几条、间隔多久、字数范围 · 平时不用改</small></summary>
+                <div class="advanced-body">
+                  <div class="form-grid">
+                    <div class="field"><label><span>每天最多发几条</span><small>评论和转发一起算</small></label>
+                      <input id="c-comment.daily_limit" type="number">
+                    </div>
+                    <div class="field"><label><span>两次最短间隔</span><small>分钟</small></label>
+                      <input id="c-comment.min_gap_minutes" type="number">
+                    </div>
+                    <div class="field"><label><span>评论字数下限</span><small>min_chars</small></label>
+                      <input id="c-comment.min_chars" type="number">
+                    </div>
+                    <div class="field"><label><span>评论字数上限</span><small>max_chars</small></label>
+                      <input id="c-comment.max_chars" type="number">
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <details class="advanced-block">
+              <summary><span>高级设置</span><small>模型、人设与定时 · 平时不用改，点开再调</small></summary>
+              <div class="advanced-body">
+            <div class="form-group">
+              <div class="group-head"><h4>模型与预算</h4><span>控制写作风格和 token 消耗</span></div>
+              <div class="form-grid">
+                <div class="field"><label><span>模型</span><small>llm.model</small></label>
+                  <input id="c-llm.model">
+                </div>
+                <div class="field"><label><span>单次输出上限</span><small>llm.max_tokens</small></label>
+                  <input id="c-llm.max_tokens" type="number">
+                </div>
+                <div class="field"><label><span>每天 token 上限</span><small>budget.daily_token_limit</small></label>
+                  <input id="c-budget.daily_token_limit" type="number">
+                </div>
+                <div class="field wide"><label><span>人设</span><small>comment.persona</small></label>
+                  <textarea id="c-comment.persona" placeholder="例如：像一个爱看视频、说话自然的朋友，不端着，不写广告腔。"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="group-head"><h4>定时</h4><span>只在需要自动跑时调整</span></div>
+              <div class="form-grid">
+                <div class="field"><label><span>定时方式</span><small>schedule.mode</small></label>
+                  <select id="c-schedule.mode">
+                    <option value="fixed_hours">计划任务 · 每 N 小时</option>
+                    <option value="fixed_times">计划任务 · 每天几个点</option>
+                    <option value="relative">后台调度 · 打开就跑，之后每 N 小时</option>
+                  </select>
+                </div>
+                <div class="field"><label><span>间隔小时</span><small>schedule.interval_hours</small></label>
+                  <input id="c-schedule.interval_hours" type="number">
+                </div>
+                <div class="field"><label><span>定点时间</span><small>schedule.times，如 09:30,21:00</small></label>
+                  <input id="c-schedule.times">
+                </div>
+              </div>
+            </div>
+              </div>
+            </details>
+
+            <div class="form-actions">
+              <div class="form-actions-copy">
+                <span class="badge warn" id="dirty" style="display:none">有改动未保存</span>
+                <span class="sub">保存后下一轮生效</span>
+              </div>
+              <div class="form-actions-btns">
+                <button onclick="loadCfg()">重新读取</button>
+                <button class="primary" onclick="saveCfg()">保存参数</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="people">
+          <div class="section-head">
+            <div class="section-title">
+              <span class="section-no">04</span>
+              <div><span class="eyebrow">CREATORS</span><h2>创作者名单</h2></div>
+            </div>
+            <span class="section-desc">挑作品的名单，不是评论 @ 名单。</span>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>优先刷这些创作者</h3>
+                <span class="panel-desc">不填就刷全站；填了只是优先，不会自动主页、关注或私信。</span>
+              </div>
+              <span class="panel-note">可选</span>
+            </div>
+            <div class="people-form">
+              <div class="field">
+                <label><span>昵称 / 抖音号 / 主页</span></label>
+                <input id="person-input" placeholder="疯狂小杨哥 或 67767430152">
+              </div>
+              <div class="field">
+                <label><span>对应昵称</span><small>抖音号时用于 @</small></label>
+                <input id="person-nickname" placeholder="江川川（可留空）">
+              </div>
+              <button class="primary" onclick="addPerson()">添加人员</button>
+            </div>
+            <div class="people-tip">名单只影响挑哪条视频；评论里 @ 谁，到上面「参数」里设置。</div>
+            <div id="people-list" class="people-list"><div class="empty-state">读取中…</div></div>
+            <label class="switch-row">
+              <span class="switch">
+                <input id="c-feed.only_people" type="checkbox" onchange="saveCfg()">
+                <span class="switch-ui"></span>
+              </span>
+              <span class="switch-copy">
+                <strong>只从名单里挑视频</strong>
+                <span>关闭：名单作者优先，但仍刷全站；打开：只看名单作者。</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+      </div>
+      <div class="workspace-col side-col">
+
+        <section class="section" id="filter">
+          <div class="section-head">
+            <div class="section-title">
+              <span class="section-no">05</span>
+              <div><span class="eyebrow">FILTER</span><h2>筛选要求</h2></div>
+            </div>
+            <span class="section-desc">关键词在本地免费筛；文字要求交给 AI 判断，按字数消耗 token。</span>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>想让它推什么样的视频</h3>
+                <span class="panel-desc">关键词先排除明显不想要的；文字要求再让模型细挑。失焦会自动保存。</span>
+              </div>
+              <span class="panel-note">自动保存</span>
+            </div>
+            <div class="filter-grid">
+              <div class="field"><label><span>只选标题含这些词</span><small>逗号分隔</small></label>
+                <input id="c-filter.include_keywords" onblur="autoSaveFilter()" placeholder="游戏,整活,萌宠,数码">
+              </div>
+              <div class="field"><label><span>标题含这些词直接排除</span><small>逗号分隔</small></label>
+                <input id="c-filter.exclude_keywords" onblur="autoSaveFilter()" placeholder="带货,广告,直播预告">
+              </div>
+            </div>
+            <div class="field filter-text">
+              <label><span>文字要求（给 AI 看）</span><small>留空就不额外消耗 token</small></label>
+              <textarea id="c-filter.text" oninput="filterCost()" onblur="autoSaveFilter()" placeholder="例：只挑游戏实况、搞笑整活、科技测评这类；不要带货、不要明星八卦、不要纯舞蹈；有故事或反转的优先，画面糙一点没关系。"></textarea>
+            </div>
+            <div class="preset-row">
+              <button class="chip" onclick="presetFilter('game')">游戏 + 整活</button>
+              <button class="chip" onclick="presetFilter('tech')">科技数码</button>
+              <button class="chip" onclick="presetFilter('music')">音乐舞台</button>
+              <button class="chip" onclick="presetFilter('clear')">清空</button>
+              <span class="sub" id="filtcost">—</span>
+            </div>
+            <div class="info-line"><span id="filtlast">上一轮筛选：还没跑过</span></div>
+          </div>
+        </section>
+
+        <section class="section" id="comments">
+          <div class="section-head">
+            <div class="section-title">
+              <span class="section-no">06</span>
+              <div><span class="eyebrow">HISTORY</span><h2>评论记录</h2></div>
+            </div>
+            <span class="section-desc">最近发布成功的评论。</span>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3>最近发布</h3><span class="panel-desc">按时间倒序，点开可回到原视频。</span></div>
+              <span class="panel-note" id="cmt-count">—</span>
+            </div>
+            <div id="cmt-list" class="cmt-list"><div class="empty-state">读取中…</div></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <section class="section" id="logs">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="section-no">07</span>
+          <div><span class="eyebrow">DEBUG</span><h2>日志与发布截图</h2></div>
+        </div>
+        <span class="section-desc">排查失败原因时先看日志，再看对应截图。</span>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>运行日志</h3><span class="panel-desc">最近一轮的完整输出，默认显示最后 300 行。</span></div>
+          </div>
+          <div class="log-toolbar">
+            <select id="logsel" onchange="loadLog()"></select>
+            <button onclick="loadLog()">刷新</button>
+          </div>
+          <pre id="logbox">…</pre>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>发布截图</h3><span class="panel-desc">每次成功发布都会留一张，点开看大图。</span></div>
+          </div>
+          <div class="shots" id="shots"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+function toast(msg, ms){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'), ms||2200);}
+function n(x){return (x||0).toLocaleString('zh-CN')}
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  const ct = r.headers.get('content-type')||'';
+  if(!ct.includes('json')) return r;
+  return r.json();
+}
+
+async function refresh(){
+  const o = await api('/api/overview');
+  if(!o || o.error) return;
+  const b = o.budget || {};
+  const r = o.runner || {};
+  backendAlive = !!r.alive;
+  nextAtMs = r.alive && r.next_at ? Date.parse(r.next_at) : 0;
+  // 后台已经起来了（不管是倒数到点、还是你手动点的），把倒数掐掉，别再补一刀
+  if(backendAlive && autoTimer) stopAuto('（后台运行中）');
+  const sc = o.schedule || {mode:'fixed_hours'};
+  const isRel = sc.mode === 'relative';
+  $('tok').textContent = n(b.total_tokens);
+  $('toksub').textContent = `输入 ${n(b.prompt_tokens)} / 输出 ${n(b.completion_tokens)} · ${n(b.calls)} 次调用`;
+  $('cmt').textContent = o.comments_today;
+  const dailyLimit = Number(CFG['comment.daily_limit'] ?? 8) || 8;
+  $('cmtsub').textContent = `每日上限 ${dailyLimit} 条 · 本地按天统计`;
+  $('cmtall').textContent = o.comments_total;
+  $('next').textContent = isRel
+    ? (r.alive ? (r.next_at ? r.next_at.replace('T',' ') : '这一轮跑完就计算') : '后台没开')
+    : ((o.task && o.task.next) || '计划任务没建');
+  $('lastrun').textContent = o.last_run ? '上次发布 ' + o.last_run.replace('T',' ') : '还没发过';
+
+  $('runnernote').textContent = isRel
+    ? (r.alive
+        ? `运行中 · 已跑 ${r.cycles || 0} 轮 · 每 ${Math.round(r.interval_min || 0)} 分钟一轮${r.dry ? ' · 只挑不发' : ''}`
+        : '后台未启动（点左边按钮，或双击文件夹里的启动器）')
+    : (sc.mode === 'fixed_times'
+        ? `当前是计划任务模式：每天 ${sc.times || '–'}；想改成打开就跑，把下面「定时方式」切成 relative`
+        : `当前是计划任务模式：每 ${sc.interval_hours || 2} 小时（固定整点）；想改成打开就跑，把下面「定时方式」切成 relative`);
+  $('b-time').textContent = o.now;
+
+  const t = o.task || {};
+  const bt = $('b-task');
+  if(isRel){
+    bt.textContent = r.alive ? `后台调度：运行中${r.dry ? '（只挑不发）' : ''}` : '后台未开';
+    bt.className = r.alive ? 'badge ok' : 'badge warn';
+  } else if(t.exists){
+    bt.textContent = sc.mode === 'fixed_times' ? '计划任务：每天定点' : `计划任务：每 ${sc.interval_hours || 2} 小时`;
+    bt.className = 'badge ok';
+  } else {
+    bt.textContent = '计划任务不存在';
+    bt.className = 'badge bad';
+  }
+
+  const br = $('b-run');
+  if(o.run && o.run.proc){ br.textContent = `运行中（${o.run.mode}，${o.run.started} 开始）`; br.className='badge warn'; }
+  else if(o.run && o.run.returncode !== null && o.run.returncode !== undefined){
+    br.textContent = o.run.returncode === 0 ? `上一轮结束（${o.run.mode}，成功）` : `上一轮结束（${o.run.mode}，退出码 ${o.run.returncode}）`;
+    br.className = o.run.returncode === 0 ? 'badge ok' : 'badge bad';
+  } else { br.textContent='空闲'; br.className='badge'; }
+
+  if(o.run && o.run.proc) setTimeout(()=>{loadLog(true);}, 2500);
+
+  const fl = (o.filter && o.filter.last) || {};
+  $('filtlast').textContent = fl.cards
+    ? `上一轮：刷到 ${fl.cards} 条 → 关键词筛掉 ${fl.kw_dropped || 0} 条 → 剩 ${fl.candidates} 个候选；文字要求 ${fl.text_chars || 0} 字`
+    : '上一轮筛选：还没跑过（跑一轮后这里会显示）';
+}
+
+async function loadCmts(){
+  const d = await api('/api/comments');
+  const items = d.items || [];
+  const box = $('cmt-list'), count = $('cmt-count');
+  if(count) count.textContent = items.length ? `${items.length} 条` : '暂无';
+  if(!box) return;
+  if(!items.length){ box.innerHTML = '<div class="empty-state">还没有发布成功的记录</div>'; return; }
+  const keepScroll = box.scrollTop;
+  box.innerHTML = items.map(x=>{
+    const ts = String(x.ts||'').replace('T',' ');
+    const short = ts.length >= 16 ? ts.slice(5,16) : ts;
+    const url = x.url ? `<a class="cmt-open" target="_blank" rel="noopener" href="${esc(x.url)}">打开原视频 ↗</a>` : '';
+    return `<article class="cmt-card">
+      <div class="cmt-meta"><span>${esc(short)}</span><span class="cmt-likes">♥ ${esc(x.likes)}</span></div>
+      <p class="cmt-text">${esc(x.text)}</p>
+      ${url}
+    </article>`;
+  }).join('');
+  box.scrollTop = keepScroll;
+}
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+let PEOPLE = [];
+let CFG = {};
+
+async function loadPeople(){
+  const d = await api('/api/people');
+  const items = d.items || [];
+  PEOPLE = items;
+  const box = $('people-list');
+  if(!box) return;
+  if(!items.length){
+    box.innerHTML = '<div class="empty-state">还没有人员，填昵称或抖音号后点「添加人员」</div>';
+    return;
+  }
+  box.innerHTML = items.map((x,i)=>{
+    const hasName = x.name && x.name !== x.douyin_id;
+    const label = hasName ? x.name : (x.douyin_id || x.name || '?');
+    const initial = hasName ? String(label).slice(0,1) : '@';
+    const sub = x.douyin_id
+      ? (hasName ? `抖音号 ${esc(x.douyin_id)} · 按抖音号匹配` : '按抖音号匹配')
+      : '按昵称匹配';
+    const on = x.enabled !== false;
+    return `<div class="person-row">
+      <span class="person-avatar">${esc(initial)}</span>
+      <div class="person-main">
+        <div class="person-name"><span>${esc(label)}</span><span class="badge ${on?'ok':'bad'}">${on?'启用':'停用'}</span></div>
+        <span class="person-sub">${sub}</span>
+      </div>
+      <div class="person-actions">
+        <button onclick="editPerson(${i})">改</button>
+        <button onclick="togglePerson(${i})">${on?'停':'启'}</button>
+        <button class="danger-ghost" onclick="deletePerson(${i})">删</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function addPerson(){
+  const input = $('person-input').value.trim();
+  const nickname = $('person-nickname').value.trim();
+  if(!input && !nickname){ toast('先填昵称或抖音号'); return; }
+  const r = await api('/api/people',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'add',input,nickname})});
+  if(r.error){ toast(r.error); return; }
+  $('person-input').value = ''; $('person-nickname').value = '';
+  toast('已添加');
+  loadPeople();
+}
+
+async function editPerson(i){
+  const p = PEOPLE[i];
+  if(!p) return;
+  const current = p.douyin_id || p.name || '';
+  const val = prompt('改成昵称或抖音号（也可以粘贴主页链接）', current);
+  if(val === null) return;
+  const input = val.trim();
+  if(!input){ toast('不能改成空'); return; }
+  const nick = prompt('对应的抖音显示昵称（用于 @，可留空）',
+    (p.douyin_id && p.name && p.name !== p.douyin_id) ? p.name : '');
+  if(nick === null) return;
+  const r = await api('/api/people',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'update',key:p.key || '',input,nickname:nick.trim()})});
+  if(r.error){ toast(r.error); return; }
+  toast('已修改');
+  loadPeople();
+}
+
+async function togglePerson(i){
+  const p = PEOPLE[i];
+  if(!p) return;
+  const r = await api('/api/people',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'toggle',key:p.key || '',douyin_id:p.douyin_id || ''})});
+  if(r.error) toast(r.error); else loadPeople();
+}
+
+async function deletePerson(i){
+  const p = PEOPLE[i];
+  if(!p) return;
+  const label = p.douyin_id || p.name || '';
+  if(!confirm('从名单里删除 ' + label + '？')) return;
+  const r = await api('/api/people',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'delete',key:p.key || '',douyin_id:p.douyin_id || ''})});
+  if(r.error) toast(r.error); else loadPeople();
+}
+
+async function loadCfg(){
+  const d = await api('/api/config');
+  const c = d.config || {};
+  CFG = c;
+  Object.entries(c).forEach(([k,v])=>{
+    const el=$('c-'+k);
+    if(!el) return;
+    if(el.type === 'checkbox') el.checked = !!v;
+    else if(k === 'feed.min_likes') el.value = Number(v||0) / 10000;
+    else el.value = v===null||v===undefined ? '' : v;
+  });
+  filterCost();
+  const dirty=$('dirty'); if(dirty) dirty.style.display='none';
+}
+async function saveCfg(){
+  const keys = ['feed.source','feed.min_likes','feed.scroll_per_refresh','feed.max_minutes','feed.max_candidates',
+    'feed.only_people','comment.daily_limit','comment.mention','comment.mention_chance',
+    'share.mode',
+    'comment.min_gap_minutes','budget.daily_token_limit','llm.model','llm.max_tokens',
+    'comment.min_chars','comment.max_chars','comment.persona',
+    'filter.text','filter.include_keywords','filter.exclude_keywords',
+    'schedule.mode','schedule.interval_hours','schedule.times'];
+  const values = {};
+  keys.forEach(k=>{
+    const el=$('c-'+k);
+    if(!el) return;
+    if(el.type === 'checkbox') values[k] = el.checked;
+    else if(k === 'feed.min_likes'){
+      const wan = parseFloat(el.value);
+      if(!isNaN(wan)) values[k] = String(Math.round(wan * 10000));
+    }
+    else values[k] = el.value;
+  });
+  const r = await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values})});
+  toast(r.ok ? '参数已保存，下一轮生效' : '保存失败');
+  $('dirty').style.display='none';
+  await loadCfg();
+  refresh(); filterCost();
+}
+
+// 筛选那三栏失焦就自动保存，免得写了一堆没点保存就没了
+async function autoSaveFilter(){
+  const values = {};
+  ['filter.text','filter.include_keywords','filter.exclude_keywords']
+    .forEach(k=>{ const el=$('c-'+k); if(el) values[k]=el.value; });
+  const r = await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values})});
+  if(r && r.ok){ toast('筛选要求已自动保存'); $('dirty').style.display='none'; }
+}
+
+// —— 筛选要求：预设 + token 估算 ——
+const PRESETS = {
+  game: {text:'只挑游戏实况、搞笑整活、离谱操作这类；不要带货、不要明星八卦、不要纯舞蹈；有剧情或反转的优先。',
+         inc:'游戏,实况,整活,搞笑', exc:'带货,广告,直播预告'},
+  tech: {text:'只挑科技数码、硬件开箱、AI 应用这类；不要带货口播、不要明星八卦、不要纯跳舞。',
+         inc:'科技,数码,手机,电脑,AI', exc:'带货,广告,优惠'},
+  music: {text:'只挑音乐现场、翻唱、舞台表演这类；不要带货、不要明星八卦、不要纯口播鸡汤。',
+          inc:'翻唱,现场,舞台,音乐', exc:'带货,广告'},
+};
+function presetFilter(name){
+  if(name === 'clear'){
+    $('c-filter.text').value = ''; $('c-filter.include_keywords').value = ''; $('c-filter.exclude_keywords').value = '';
+    filterCost(); toast('已清空，记得点保存'); return;
+  }
+  const p = PRESETS[name];
+  $('c-filter.text').value = p.text;
+  $('c-filter.include_keywords').value = p.inc;
+  $('c-filter.exclude_keywords').value = p.exc;
+  filterCost(); toast('预设已填，点「保存参数」生效');
+}
+function filterCost(){
+  const t = ($('c-filter.text')?.value || '').trim();
+  const chars = t.length;
+  const perRound = chars ? chars + 22 : 0;      // 文字 + "挑选要求：…" 这层壳，按 1 字≈1 token 估
+  const rounds = Math.max(1, Number($('c-comment.daily_limit')?.value || 8));
+  const perDay = perRound * rounds;
+  $('filtcost').textContent = chars
+    ? `文字 ${chars} 字 ≈ +${perRound} tokens/轮，${rounds} 轮/天 ≈ +${n(perDay)}；关键词筛选 0 token`
+    : '文字留空：0 额外 token，只有关键词在本地做免费筛选';
+}
+
+async function run(dry){
+  const r = await api('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dry})});
+  if(r.error){ toast(r.error, 6000); return; }
+  toast(dry ? '已启动：只挑不发' : '已启动：发一轮（3 分钟硬底线已通过）');
+  setTimeout(refresh, 1200); setTimeout(()=>loadLog(true), 4000);
+}
+
+async function runner(action){
+  // 手动点「启动后台」= 已经开始了，5 秒倒数立刻作废，避免它到点再跑一轮
+  if(action === 'start') stopAuto('（已手动启动后台）');
+  const r = await api('/api/runner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
+  toast(r.error ? r.error : (r.note || 'ok'));
+  setTimeout(refresh, 1500);
+}
+
+async function task(action){
+  if(action==='delete' && !confirm('确定删除定时任务？之后不会自动跑了。')) return;
+  const r = await api('/api/task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
+  toast(r.ok ? (r.out||'操作成功') : ('失败：'+(r.out||'')));
+  setTimeout(refresh, 800);
+}
+
+// —— 叉掉窗口：先问一句，确认后连后台一起停；按 F5 / Ctrl+R 刷新不算退出 ——
+let backendAlive = false, allowUnload = false, nextAtMs = 0;
+
+window.addEventListener('keydown', e => {
+  if(e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r')) allowUnload = true;
+});
+window.addEventListener('beforeunload', e => {
+  if(!backendAlive || allowUnload) return;
+  e.preventDefault();
+  e.returnValue = '后台还在跑，确定退出并停止后台？';
+  return e.returnValue;
+});
+window.addEventListener('pagehide', () => {
+  if(!allowUnload)
+    navigator.sendBeacon('/api/leave', new Blob(['{}'], {type: 'application/json'}));
+});
+
+// —— 打开面板就在「后台调度」后面打括号倒数 5 秒；归零直接启动后台、立刻跑一轮；旁边有取消 ——
+let autoLeft = 5, autoTimer = null, autoDone = false;
+
+function autoLabel(){
+  $('autoask').textContent = `（${autoLeft} 秒后自动启动）`;
+  $('autoask').className = 'autoask';
+}
+
+function stopAuto(msg){
+  if(autoTimer){ clearInterval(autoTimer); autoTimer = null; }
+  autoDone = true;
+  $('autoask').textContent = msg;
+  $('autoask').className = 'autoask off';
+  const btn = $('autocancel');
+  if(btn) btn.style.display = 'none';
+}
+
+function cancelAuto(){
+  if(autoDone) return;
+  stopAuto('（已取消，本次不自动启动）');
+  toast('已取消，这一轮不跑了');
+}
+
+async function autoStartFlow(){
+  let o;
+  try { o = await api('/api/overview'); } catch(e) { return; }
+  if(!o || o.error) return;
+  const sc = o.schedule || {}, r = o.runner || {};
+
+  if(sc.mode !== 'relative'){
+    const how = sc.mode === 'fixed_times' ? `每天 ${sc.times || '–'}` : `每 ${sc.interval_hours || 2} 小时`;
+    stopAuto(`（计划任务模式，${how} 到点自己跑，不启后台）`);
+    return;
+  }
+  if(r.alive){
+    stopAuto('（后台运行中）');
+    return;
+  }
+
+  autoLeft = 5; autoDone = false; autoLabel();
+  $('autocancel').style.display = '';
+  autoTimer = setInterval(() => {
+    autoLeft--;
+    if(autoLeft <= 0){
+      clearInterval(autoTimer); autoTimer = null; autoDone = true;
+      $('autoask').textContent = '（时间到，正在启动…）';
+      $('autocancel').style.display = 'none';
+      runner('start');
+      return;
+    }
+    autoLabel();
+  }, 1000);
+}
+
+async function loadLogs(){
+  const d = await api('/api/logs');
+  const sel = $('logsel');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">manual-last.out</option>' +
+    (d.logs||[]).filter(x=>!x.shot).map(x=>`<option value="${x.name}">${x.name} · ${x.mtime}</option>`).join('');
+  if(cur) sel.value = cur;
+  const shots = (d.logs||[]).filter(x=>x.shot);
+  $('shots').innerHTML = shots.length ? shots.map(x=>
+      `<figure onclick="window.open('/api/shot?name=${encodeURIComponent(x.name)}','_blank')">
+        <img loading="lazy" src="/api/shot?name=${encodeURIComponent(x.name)}">
+        <figcaption>${x.name.replace('posted-','').replace('.png','')}</figcaption></figure>`).join('')
+    : '<div class="sub">还没有发布截图</div>';
+}
+async function loadLog(silent){
+  const name = $('logsel').value;
+  const d = await api('/api/log?name='+encodeURIComponent(name)+'&lines=300');
+  $('logbox').textContent = d.text || '（空）';
+  if(!silent) $('logbox').scrollTop = $('logbox').scrollHeight;
+}
+
+api('/api/hello').catch(()=>{});   // 页面重新加载：撤销上一次「关窗口」挂起的退出
+
+// 参数一改就提示「有改动未保存」
+document.querySelectorAll('input[id^="c-"], textarea[id^="c-"], select[id^="c-"]').forEach(el=>{
+  el.addEventListener('input', ()=>{ const d=$('dirty'); if(d) d.style.display=''; });
+});
+
+// 后台在跑时：括号里显示状态 + 距下一轮还剩多久，每秒走一格
+setInterval(()=>{
+  if(!backendAlive) return;
+  const el = $('autoask'); if(!el) return;
+  if(!nextAtMs){ el.textContent = '（正在跑这一轮…）'; el.className = 'autoask'; return; }
+  const left = Math.max(0, Math.round((nextAtMs - Date.now()) / 1000));
+  const hh = String(Math.floor(left / 3600)).padStart(2, '0');
+  const mm = String(Math.floor(left % 3600 / 60)).padStart(2, '0');
+  const ss = String(left % 60).padStart(2, '0');
+  el.textContent = `（运行中 · 下一轮还有 ${hh}:${mm}:${ss}）`;
+  el.className = 'autoask';
+}, 1000);
+// —— 左侧导航：滚动到哪一段就高亮哪一段 ——
+const NAV_ITEMS = [...document.querySelectorAll('.rail-nav .nav-item')];
+const NAV_SECTIONS = NAV_ITEMS.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+function syncNav(){
+  if(!NAV_SECTIONS.length) return;
+  const y = window.scrollY + 150;
+  let current = NAV_SECTIONS[0], best = Infinity;
+  for(const s of NAV_SECTIONS){
+    const d = Math.abs(s.offsetTop - y);
+    if(d < best){ best = d; current = s; }
+  }
+  if(location.hash){
+    const hashed = NAV_SECTIONS.find(s => '#' + s.id === location.hash);
+    if(hashed && Math.abs(hashed.offsetTop - y) <= 180) current = hashed;
+  }
+  NAV_ITEMS.forEach(a=>a.classList.toggle('active', a.getAttribute('href') === '#' + current.id));
+}
+window.addEventListener('scroll', syncNav, {passive:true});
+syncNav();
+
+refresh(); loadCmts(); loadCfg(); loadLogs(); loadLog(); loadPeople();
+setTimeout(autoStartFlow, 300);
+setInterval(refresh, 5000);
+setInterval(loadCmts, 30000);
+</script>
+</body>
+</html>
+

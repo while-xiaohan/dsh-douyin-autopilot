@@ -1,0 +1,26 @@
+# dsh-dafeiyu-douyin —— 把「大肥鱼抖音助手」挂进 DeepSeek Harness
+#
+# 生命周期：
+#   · DSH 开着（窗口关了缩在托盘里也算开着）→ 面板服务跟着活，随时能开面板；
+#   · DSH 整个退出 → 服务 + 后台调度一起结束，之后访问 8765 就是拒绝连接；
+#   · 单纯打开 DSH 不会发评论 —— 只有打开面板，页面里那个「5 秒后自动启动」才起后台调度。
+#
+# 想不依赖 DSH 单独跑：双击 dsh-plugin\启动（不依赖DSH）.cmd
+# 数据和浏览器登录态全在本机的应用目录，不上云。
+- insert:
+    - id: dsh-dafeiyu-douyin
+      name: dsh-dafeiyu-douyin
+      config:
+        # 留空 = 自动用「插件所在应用的上级目录」（clone 到哪都能跑）；
+        # 应用和插件分开放时才需要显式写绝对路径，或设环境变量 DAFEIYU_APP_DIR
+        appDir: ''
+        host: 127.0.0.1
+        port: 8765
+        # 留空 = 自动找：应用内 .venv → E:\Python\pythonw.exe → PATH 里的 python
+        python: ''
+        # DSH 启动时把面板服务拉起来（只是个本地网页，不发评论）
+        autoStart: true
+        # 不在 DSH 启动时起后台调度：打开面板后才由页面的 5 秒倒数启动
+        autoRunner: false
+        # 服务已经在跑就不重复拉起
+        keepAlive: true

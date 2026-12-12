@@ -1,0 +1,86 @@
+{
+  "_说明": "示例配置。复制成 config.json 再按自己的情况改；config.json 已被 .gitignore 排除，不会进仓库。",
+  "llm": {
+    "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+    "model": "doubao-seed-evolving",
+    "thinking": false,
+    "api_key": "",
+    "key_file": "C:\\path\\to\\your_keys.txt",
+    "key_label": "豆包api",
+    "temperature": 0.8,
+    "max_tokens": 160,
+    "timeout": 90
+  },
+  "llm_fallback": {
+    "_说明": "主线路额度用尽/限流/报错时自动切这条。enabled=false 可关掉。",
+    "enabled": false,
+    "label": "智谱",
+    "base_url": "https://open.bigmodel.cn/api/paas/v4",
+    "model": "glm-4.6v-flash",
+    "thinking": false,
+    "key_file": "",
+    "key_label": "ZHIPU_API_KEY",
+    "temperature": 0.75,
+    "max_tokens": 400,
+    "timeout": 60,
+    "strip_images": false
+  },
+  "budget": {
+    "daily_token_limit": 300000,
+    "reserve_ratio": 0.1
+  },
+  "feed": {
+    "seed_videos": [],
+    "max_candidates": 8,
+    "min_candidates": 3,
+    "min_likes": 1500000,
+    "hops": 2,
+    "scroll_per_refresh": 8,
+    "only_people": false,
+    "last_resort_top": true,
+    "source": "home",
+    "max_minutes": 10.0
+  },
+  "comment": {
+    "auto_post": true,
+    "interval_hours": 2,
+    "daily_limit": 20,
+    "min_chars": 6,
+    "max_chars": 40,
+    "mention": "",
+    "persona": "你是大肥鱼，DeepSeek 拟人形象（蓝发小鲸鱼娘，18岁），爱锐评爱反串。说话短、口语、像随手打字：一句，最多两句，不列点，不用颜文字和 emoji，不做客服腔。口头禅：麻了、闹麻了、你无敌了、绷不住了。",
+    "mention_chance": 1.0,
+    "min_gap_minutes": 10,
+    "gap_wait_max_minutes": 30,
+    "post_retries": 1,
+    "require_one": true
+  },
+  "share": {
+    "_说明": "mode=comment 公开发评论并@人｜mode=forward 不发评论，把视频私信转给好友（附带 AI 写的那一句）。",
+    "mode": "comment"
+  },
+  "filter": {
+    "_说明": "text=给 AI 看的挑选要求（会花 token）；include/exclude_keywords=标题关键词硬筛（0 token，在给模型之前就筛掉）",
+    "text": "唱歌教学、声乐、科普视频、治愈、生活科普、有意义、开心的、音乐、美好生活",
+    "include_keywords": "",
+    "exclude_keywords": "游戏"
+  },
+  "schedule": {
+    "_说明": "mode: fixed_hours=计划任务每 N 小时｜fixed_times=计划任务每天几个点（times 用 09:30,21:00）｜relative=后台调度，打开就跑一轮、之后每 N 小时",
+    "mode": "relative",
+    "interval_hours": 2,
+    "times": "08:30,23:00"
+  },
+  "runtime": {
+    "browser": "chrome",
+    "profile_dir": "profile",
+    "page_timeout": 45000,
+    "slow_mo": 100,
+    "chromium_sandbox": true
+  },
+  "risk": {
+    "dwell_min": 8,
+    "dwell_max": 15,
+    "retry_after_fail_minutes": 15
+  }
+}

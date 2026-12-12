@@ -1,0 +1,36 @@
+# 浏览器登录态与用户目录（体积大、含 Cookie，绝不入库）
+/profile/
+/.webapp-profile/
+
+# 运行日志与会话状态
+/logs/
+/state/
+
+# 打包产物与本地备份
+/dist/
+*.bak
+*.bak-*
+backup-before-*/
+backup-before-*.html
+
+# 依赖与缓存
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+
+# 本地快捷方式与临时文件
+*.lnk
+*.tmp
+*.log
+
+# 真实配置（含密钥文件路径、@ 的人等私人信息）——仓库里只有 config.example.json
+/config.json
+
+# 调试时解包出来的第三方客户端副本（版权与体积都不适合入库）
+/tools/_asar_out/
+/_asar_out/
+
+# 本机操作备忘（含本地路径）
+/发布说明.md
+
